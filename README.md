@@ -102,8 +102,8 @@ No server or installation is needed.
 
 The project is a static site intended for Vercel, with the Framework Preset set to **Other** and no build command. The files are served from the repository root.
 
-Live URL: _to be added after deployment_
+Live URL: [https://cinllpinchecker.vercel.app/](Site) 
 
 ## AI assistance
 
-This project was built with AI assistance. See [`ai-chats/`](ai-chats/) for the conversations.
+This project was built with AI assistance. See [`ai-chats/`](ai-chats/) markdown file for the conversation.
