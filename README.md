@@ -86,12 +86,6 @@ No result means the identifier is registered with MCA.
 
 No server or installation is needed.
 
-## Run the tests
-
-Open `tests.html` in a web browser. It runs 35 checks on validation, list handling and CSV output, and shows the pass count. The year is fixed at 2026 for the validation cases in its table.
-
-Development testing used Chromium, including phone-sized viewports. Safari, Firefox and physical devices have not been verified as part of this repository.
-
 ## Project structure
 
 ```
@@ -100,10 +94,8 @@ Development testing used Chromium, including phone-sized viewports. Safari, Fire
 ├── style.css       Layout and styling
 ├── script.js       Validation logic (no page code)
 ├── ui.js           List handling, results, filters, CSV export
-├── tests.html      Browser test page
 ├── README.md
 ├── ai-chats/       AI conversation exports and share links
-└── evidence/       Screenshots
 ```
 
 ## Deployment
