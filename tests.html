@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN and LLPIN checker tests</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; color: #1b2535; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #dde3ed; padding: 6px 8px; text-align: left; vertical-align: top; }
+    code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pass { color: #146c43; } .fail { color: #b42318; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Tests</h1>
+  <p id="total" role="status">Running…</p>
+  <table>
+    <thead><tr><th>Case</th><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script src="script.js"></script>
+  <script src="ui.js"></script>
+  <script>
+    'use strict';
+    // [name, input, type, status, expected error/warning codes]
+    // The year is fixed at 2026 so results do not change over time.
+    const CASES = [
+      ['Valid private CIN', 'U72900MH2016PTC281055', 'CIN', 'valid', []],
+      ['Valid listed CIN', 'L17110MH1973PLC019786', 'CIN', 'valid', []],
+      ['Registrar office code', 'U72900UW2026PTC000001', 'CIN', 'valid', []],
+      ['Lowercase', 'u72900mh2016ptc281055', 'CIN', 'valid', []],
+      ['Surrounding spaces', '   U72900MH2016PTC281055   ', 'CIN', 'valid', []],
+      ['Space inside', 'U72900 H2016PTC281055', 'CIN', 'invalid', ['INVALID_CHARACTER']],
+      ['20 characters', 'U72900MH2016PTC28105', 'CIN', 'invalid', ['WRONG_LENGTH']],
+      ['22 characters', 'U72900MH2016PTC2810555', 'CIN', 'invalid', ['WRONG_LENGTH']],
+      ['O instead of 0', 'U729O0MH2016PTC281055', 'CIN', 'invalid', ['INVALID_CHARACTER']],
+      ['Wrong first letter', 'X72900MH2016PTC281055', 'CIN', 'invalid', ['INVALID_CHARACTER']],
+      ['Unknown state code', 'U72900ZZ2016PTC281055', 'CIN', 'warning', ['UNKNOWN_STATE_CODE']],
+      ['Unknown company type', 'U72900MH2016XYZ281055', 'CIN', 'warning', ['UNKNOWN_OWNERSHIP_CODE']],
+      ['Future year', 'U72900MH2027PTC281055', 'CIN', 'invalid', ['FUTURE_YEAR']],
+      ['Valid LLPIN', 'AAB-1234', 'LLPIN', 'valid', []],
+      ['LLPIN without hyphen, lowercase', 'aab1234', 'LLPIN', 'valid', []],
+      ['LLPIN with O for 0', 'AAB-12O4', 'LLPIN', 'invalid', ['INVALID_CHARACTER']],
+      ['LLPIN too short', 'AAB-123', 'LLPIN', 'invalid', ['WRONG_LENGTH']],
+      ['LLPIN too long', 'AAB-12345', 'LLPIN', 'invalid', ['WRONG_LENGTH']],
+      ['LLPIN with a space', 'AAB 1234', 'LLPIN', 'invalid', ['INVALID_SEPARATOR']],
+      ['Ordinary word', 'hello', 'UNKNOWN', 'invalid', ['UNKNOWN_TYPE']],
+      ['Empty input', '', 'UNKNOWN', 'empty', []],
+      ['Pasted LLPIN label', 'LLPIN: AAB-1234', 'LLPIN', 'invalid', ['LABEL_INCLUDED']],
+      ['Pasted CIN label', 'CIN U72900MH2016PTC281055', 'CIN', 'invalid', ['LABEL_INCLUDED']],
+      ['LLPIN whose letters are CIN', 'CIN-1234', 'LLPIN', 'valid', []]
+    ];
+
+    let failures = 0;
+    let count = 0;
+
+    function report(name, input, expected, actual) {
+      const passed = expected === actual;
+      count += 1;
+      if (!passed) failures += 1;
+      const row = document.createElement('tr');
+      [name, JSON.stringify(input), expected, actual, passed ? 'Pass' : 'FAIL'].forEach((text, i) => {
+        const cell = document.createElement('td');
+        const inner = document.createElement(i === 1 ? 'code' : 'span');
+        inner.textContent = text;
+        if (i === 4) inner.className = passed ? 'pass' : 'fail';
+        cell.append(inner);
+        row.append(cell);
+      });
+      document.getElementById('rows').append(row);
+    }
+
+    const describe = (type, status, codes) => `${type} / ${status} / ${codes.join(', ') || 'no messages'}`;
+
+    for (const [name, input, type, status, codes] of CASES) {
+      const r = validateIdentifier(input, { currentYear: 2026 });
+      report(name, input, describe(type, status, codes),
+        describe(r.type, r.status, r.errors.concat(r.warnings).map((item) => item.code)));
+    }
+
+    // List handling lives in ui.js.
+    const { parseEntries, countEntries, toCsv, MAX_ENTRIES } = window.CheckerUI;
+    const list = (text) => {
+      const out = parseEntries(text);
+      const c = countEntries(out.entries);
+      return `entries ${c.total}, duplicates ${c.duplicate}, blanks ${out.blanks}, refused ${out.tooMany}`;
+    };
+    const listCase = (name, input, expected) => report(name, input, expected, list(input));
+
+    listCase('Duplicate across LLPIN spellings', 'AAB-1234\naab1234\n AAB1234 ', 'entries 3, duplicates 2, blanks 0, refused 0');
+    listCase('Blank lines and trailing newline', 'AAB-1234\n\n   \nAAC-1234\n', 'entries 2, duplicates 0, blanks 2, refused 0');
+    listCase('Commas and tabs', 'AAB-1234,AAC-1234\tAAD-1234', 'entries 3, duplicates 0, blanks 0, refused 0');
+    listCase('Empty box', '', 'entries 0, duplicates 0, blanks 0, refused 0');
+
+    const big = (n) => Array.from({ length: n }, () => 'AAB-1234').join('\n');
+    report('At the limit', `${MAX_ENTRIES} lines`, '10000 / 0', `${parseEntries(big(10000)).entries.length} / ${parseEntries(big(10000)).tooMany}`);
+    report('Over the limit', `${MAX_ENTRIES + 1} lines`, '0 / 10001', `${parseEntries(big(10001)).entries.length} / ${parseEntries(big(10001)).tooMany}`);
+
+    const csv = toCsv(parseEntries('=1+1\nsay "hi"').entries);
+    report('CSV formula is neutralised', '=1+1', 'true', String(csv.includes('"\'=1+1"')));
+    report('CSV quotes are escaped', 'say "hi"', 'true', String(csv.includes('"say ""hi"""')));
+
+    report('Errors are capped on long junk', '"a " repeated', '22',
+      String(validateIdentifier('a '.repeat(5000)).errors.length));
+    listCase('Unicode line separator', 'AAB-1234\u2028AAC-1234', 'entries 2, duplicates 0, blanks 0, refused 0');
+    const plainCsv = toCsv(parseEntries('L17110MH1973PLC019786').entries);
+    report('CSV has plain meanings', 'L17110MH1973PLC019786', 'true',
+      String(plainCsv.includes('"Company","Listed","Maharashtra","1973","Public company"')));
+
+    document.getElementById('total').textContent = `${count - failures} of ${count} passed.`;
+  </script>
+</body>
+</html>
