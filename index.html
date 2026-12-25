@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN and LLPIN checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <p class="brand"><span class="brand-mark" aria-hidden="true">✓</span> CIN &amp; LLPIN Checker</p>
+      <p class="header-tag">Free tool</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Company identifiers, <span class="accent">decoded.</span></h1>
+      <p>Paste CINs and LLPINs to see whether each is correctly formed, what it means and exactly which character is wrong.</p>
+    </section>
+
+    <noscript><p class="notice notice-error">This checker needs JavaScript to run.</p></noscript>
+
+    <section class="panel" aria-label="Identifiers to check">
+      <form id="check-form">
+        <label for="input">CINs or LLPINs</label>
+        <p id="input-help" class="help">One per line. Commas and tabs also separate entries. Up to 10,000. Press Ctrl or ⌘ + Enter to validate.</p>
+        <textarea id="input" rows="7" spellcheck="false" autocomplete="off" autocapitalize="characters"
+          aria-describedby="input-help" placeholder="U72900MH2016PTC281055&#10;AAB-1234"></textarea>
+        <div class="actions">
+          <button type="submit" class="button primary">Validate</button>
+          <button type="button" class="button" id="clear">Clear</button>
+          <button type="button" class="button link" id="example">Load example</button>
+        </div>
+      </form>
+      <p id="message" class="notice" role="status" hidden></p>
+    </section>
+    <p class="privacy">Runs in your browser. Nothing is uploaded or stored.</p>
+
+    <section id="empty-state" class="empty">
+      <h2>No results yet</h2>
+      <p>Paste your identifiers above and select <strong>Validate</strong>, or load the example to see how results look.</p>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Results</h2>
+
+      <dl class="summary">
+        <div class="card"><dt>Total</dt><dd id="count-total">0</dd></div>
+        <div class="card is-valid"><dt>Valid</dt><dd id="count-valid">0</dd></div>
+        <div class="card is-warning"><dt>Warnings</dt><dd id="count-warning">0</dd></div>
+        <div class="card is-invalid"><dt>Invalid</dt><dd id="count-invalid">0</dd></div>
+        <div class="card"><dt>Duplicates</dt><dd id="count-duplicate">0</dd></div>
+      </dl>
+      <p id="breakdown" class="help"></p>
+
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Filter by status">
+          <button type="button" data-status="all" aria-pressed="true">All</button>
+          <button type="button" data-status="valid" aria-pressed="false">Valid</button>
+          <button type="button" data-status="warning" aria-pressed="false">Warnings</button>
+          <button type="button" data-status="invalid" aria-pressed="false">Invalid</button>
+        </div>
+        <input type="search" id="search" placeholder="Search results" aria-label="Search results">
+        <select id="type-filter" aria-label="Filter by type">
+          <option value="all">All types</option>
+          <option value="CIN">Companies (CIN)</option>
+          <option value="LLPIN">LLPs (LLPIN)</option>
+          <option value="UNKNOWN">Unknown type</option>
+        </select>
+        <label class="checkbox"><input type="checkbox" id="duplicates-only"> Duplicates only</label>
+        <button type="button" class="button" id="export">Export CSV</button>
+      </div>
+
+      <p id="showing" class="help" aria-live="polite"></p>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Identifier</th>
+              <th scope="col">Entity</th>
+              <th scope="col">Status</th>
+              <th scope="col">What it means</th>
+              <th scope="col"><span class="sr-only">Details</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <p id="no-match" class="empty" hidden>No entries match these filters.</p>
+
+      <nav class="pager" id="pager" aria-label="Result pages" hidden>
+        <button type="button" class="button" id="previous">Previous</button>
+        <span id="page-label"></span>
+        <button type="button" class="button" id="next">Next</button>
+      </nav>
+    </section>
+
+    <aside class="disclaimer">
+      <h2>What this tool does not do</h2>
+      <p>This checks the format only. It cannot confirm that a company or LLP exists, is active, or was ever issued this number, and it does not show a name. A valid result can still be a made-up number. Confirm every record on the MCA portal.</p>
+      <p>Code meanings come from a fixed list: some are from a government manual, others from secondary sources. A CIN may not reflect the company's current status or registered state.</p>
+    </aside>
+  </main>
+
+  <footer class="wrap site-footer">
+    Take-home assignment project. Not an official FileSure or MCA service.
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
